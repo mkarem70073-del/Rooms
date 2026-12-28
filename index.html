@@ -31,7 +31,7 @@ article button{margin:8px 0 0;padding:6px}.gap{margin-top:28px}
 <button id="share" class="gap">📤 مشاركة الملف</button>
 <button id="pub">⬆️ انشر الداتا</button><button id="imp">📥 استلام الملف ودمجه</button><input type="file" id="file" hidden>
 <button id="set" class="gap">إعدادات المالك</button><div id="box" hidden><input id="tok" type="password" placeholder="الصق مفتاح GitHub هنا"><button id="tsave">احفظ المفتاح</button></div>
-<p>نسخة 10</p>
+<p>نسخة 11</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
 <script>
@@ -56,11 +56,11 @@ function find(){
 const left=$('type').value=='left';
 const q=['room','gis','hand'].filter(k=>norm($('q_'+k).value));
 if(!left&&!q.length){$('res').textContent='اكتب رقم أو اسم تبحث بيه.';return}
-const hit=Object.values(D).filter(r=>left?!r.hand||!r.g:q.every(k=>k=='hand'?norm(r[k])==norm($('q_'+k).value):k=='gis'?nums(r.gis).includes(norm($('q_gis').value)):norm(r[k])==norm($('q_'+k).value)));
+const hit=Object.values(D).filter(r=>left?r.hand!==U&&(!r.hand||!r.g):q.every(k=>k=='hand'?norm(r[k])==norm($('q_'+k).value):k=='gis'?nums(r.gis).includes(norm($('q_gis').value)):norm(r[k])==norm($('q_'+k).value)));
 hit.sort((m,n)=>(m.room+' '+m.gis).localeCompare(n.room+' '+n.gis,'en',{numeric:true}));
 $('res').replaceChildren(...hit.map(r=>{const a=document.createElement('article'),b=document.createElement('button');
-a.textContent=F.map((k,i)=>r[k]?L[i]+': '+r[k]:k=='g'?L[i]+': لسه محدش دخلها':'').filter(Boolean).join('\n');
-b.textContent='عدّل';b.onclick=()=>{cur=key(r.room,r.gis);F.forEach(k=>$(k).value=r[k]||'');$('form').hidden=false;$('form').scrollIntoView()};const x=document.createElement('button');x.textContent='امسح';x.style.background='#b3261e';x.style.color='#fff';
+a.textContent=F.map((k,i)=>r[k]?L[i]+': '+r[k]:k=='g'&&r.hand!==U?L[i]+': لسه محدش دخلها':'').filter(Boolean).join('\n');
+b.textContent='عدّل';b.onclick=()=>{cur=key(r.room,r.gis);F.forEach(k=>$(k).value=r[k]||'');tg();$('form').hidden=false;$('form').scrollIntoView()};const x=document.createElement('button');x.textContent='امسح';x.style.background='#b3261e';x.style.color='#fff';
 x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='دوس تاني عشان تمسح';setTimeout(()=>{delete x.dataset.ok;x.textContent='امسح'},3000);return}
 const k=key(r.room,r.gis);delete D[k];if(cur==k)cur=null;keep();fill();$('find').click();$('msg').textContent='اتمسح السجل'};
 if(owner)a.append(b,x);return a}));
@@ -75,18 +75,21 @@ const q=['room','gis','hand'].filter(k=>norm($('q_'+k).value));
 if(q.join()!='room'||!$('res').querySelector('article'))return;
 const all=Object.values(D).filter(r=>norm(r.room)==norm($('q_room').value)),n=all.map(r=>r.gis).filter(Boolean),d=document.createElement('p');d.style.fontWeight=700;
 d.textContent='عدد أرقام GIS: '+n.length;$('res').prepend(d)};
+const U='اتغيرت بس مش معروف مين';
+const tg=()=>{$('g').hidden=$('hand').value===U};
 let H=[];try{H=JSON.parse(localStorage.getItem('hands'))||[]}catch(e){}
-function fill(){const M=new Map();[...H,...Object.values(D).map(x=>x.hand)].forEach(n=>{if(n&&!M.has(norm(n)))M.set(norm(n),n)});
+function fill(){const M=new Map();[U,...H,...Object.values(D).map(x=>x.hand)].forEach(n=>{if(n&&!M.has(norm(n)))M.set(norm(n),n)});
 for(const [id,first] of [['q_hand','كل أصحاب الهاند'],['hand','اختار صاحب الهاند']]){const e=$(id),v=norm(e.value);e.replaceChildren(new Option(first,''),...[...M.values()].map(n=>new Option(n,n)));e.value=M.get(v)||''}
 for(const x of Object.values(D))if(x.hand)x.hand=M.get(norm(x.hand))}
 fill();
+$('hand').onchange=tg;
 $('type').onchange=()=>{for(const k of ['room','gis','hand']){$('q_'+k).value='';$('q_'+k).hidden=k!=$('type').value}$('res').replaceChildren()};
 $('hadd').onclick=()=>{const n=$('hn').value.trim();if(!n){$('msg').textContent='اكتب اسم صاحب الهاند.';return}
 H.push(n);try{localStorage.setItem('hands',JSON.stringify(H))}catch(e){}
-fill();$('hand').value=[...$('hand').options].find(o=>norm(o.value)==norm(n)).value;$('hn').value='';$('msg').textContent='اتضاف '+n};
+fill();setTimeout(tg);$('hand').value=[...$('hand').options].find(o=>norm(o.value)==norm(n)).value;$('hn').value='';$('msg').textContent='اتضاف '+n};
 $('new').onclick=()=>{cur=null;$('form').hidden=!$('form').hidden};
 $('save').onclick=()=>{if(!norm($('room').value)){$('msg').textContent='اكتب رقم الحجرة.';return}
-const r={t:Date.now()};F.forEach(k=>r[k]=$(k).value.trim());
+const r={t:Date.now()};F.forEach(k=>r[k]=$(k).value.trim());if(r.hand===U)r.g='';
 if(cur)delete D[cur];cur=null;add(D,r);keep();fill();$('msg').textContent='اتحفظت حجرة '+r.room;$('res').replaceChildren();
 F.forEach(k=>{if(k!='hand'&&k!='room')$(k).value=''})};
 $('share').onclick=async()=>{const f=new File([JSON.stringify(D)],'rooms.txt',{type:'text/plain'});
