@@ -31,7 +31,7 @@ article button{margin:8px 0 0;padding:6px}.gap{margin-top:28px}
 <button id="share" class="gap">📤 مشاركة الملف</button>
 <button id="pub">⬆️ انشر الداتا</button><button id="imp">📥 استلام الملف ودمجه</button><input type="file" id="file" hidden>
 <button id="set" class="gap">إعدادات المالك</button><div id="box" hidden><input id="tok" type="password" placeholder="الصق مفتاح GitHub هنا"><button id="tsave">احفظ المفتاح</button></div>
-<p>نسخة 11</p>
+<p>نسخة 12</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
 <script>
@@ -59,7 +59,7 @@ if(!left&&!q.length){$('res').textContent='اكتب رقم أو اسم تبحث 
 const hit=Object.values(D).filter(r=>left?r.hand!==U&&(!r.hand||!r.g):q.every(k=>k=='hand'?norm(r[k])==norm($('q_'+k).value):k=='gis'?nums(r.gis).includes(norm($('q_gis').value)):norm(r[k])==norm($('q_'+k).value)));
 hit.sort((m,n)=>(m.room+' '+m.gis).localeCompare(n.room+' '+n.gis,'en',{numeric:true}));
 $('res').replaceChildren(...hit.map(r=>{const a=document.createElement('article'),b=document.createElement('button');
-a.textContent=F.map((k,i)=>r[k]?L[i]+': '+r[k]:k=='g'&&r.hand!==U?L[i]+': لسه محدش دخلها':'').filter(Boolean).join('\n');
+a.dataset.room=r.room;a.textContent=F.map((k,i)=>r[k]?L[i]+': '+r[k]:k=='g'&&r.hand!==U?L[i]+': لسه محدش دخلها':'').filter(Boolean).join('\n');
 b.textContent='عدّل';b.onclick=()=>{cur=key(r.room,r.gis);F.forEach(k=>$(k).value=r[k]||'');tg();$('form').hidden=false;$('form').scrollIntoView()};const x=document.createElement('button');x.textContent='امسح';x.style.background='#b3261e';x.style.color='#fff';
 x.onclick=()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='دوس تاني عشان تمسح';setTimeout(()=>{delete x.dataset.ok;x.textContent='امسح'},3000);return}
 const k=key(r.room,r.gis);delete D[k];if(cur==k)cur=null;keep();fill();$('find').click();$('msg').textContent='اتمسح السجل'};
@@ -122,6 +122,13 @@ const res=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify({message:'
 if(!res.ok)throw res.status;$('msg').textContent='اتنشرت. هتظهر للباقي بعد كام دقيقة.'}
 catch(e){$('msg').textContent='النشر فشل ('+(typeof e=='number'?e:'مفيش نت')+')'}
 $('pub').disabled=false};
+const f0=find;
+find=function(){f0();const arts=[...$('res').querySelectorAll('article')];
+if($('type').value!='hand'||!arts.length)return;
+const e=document.createElement('select');e.add(new Option('كل الأوض',''));
+for(const room of new Set(arts.map(a=>a.dataset.room)))e.add(new Option('أوضة '+room+' ('+Object.values(D).filter(x=>x.room==room&&x.gis&&norm(x.hand)==norm($('q_hand').value)).length+' GIS)',room));
+e.onchange=()=>arts.forEach(a=>a.hidden=!!e.value&&a.dataset.room!==e.value);
+arts[0].before(e)};
 mode();load();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
